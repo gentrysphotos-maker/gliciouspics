@@ -25,21 +25,21 @@ const urls = [
 // Add panoramas
 if (products.panoramas) {
   products.panoramas.forEach(p => {
-    urls.push(`https://gliciouspics.com/pages/product.html?id=${p.id}`);
+    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 
 // Add aerials
 if (products.aerial) {
   products.aerial.forEach(p => {
-    urls.push(`https://gliciouspics.com/pages/product.html?id=${p.id}`);
+    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 
 // Add standards
 if (products.standard) {
   products.standard.forEach(p => {
-    urls.push(`https://gliciouspics.com/pages/product.html?id=${p.id}`);
+    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 

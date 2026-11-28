@@ -134,7 +134,7 @@ test('every product is linked from its gallery HTML page', () => {
     if (categoryProducts.length === 0) continue;
     const html = fs.readFileSync(path.join(ROOT, 'pages', fileName), 'utf8');
     for (const product of categoryProducts) {
-      const link = `product.html?id=${product.id}`;
+      const link = `../prints/${product.id}.html`;
       if (!html.includes(link)) {
         missing.push(`${fileName} is missing link to ${product.id}`);
       }
@@ -147,11 +147,54 @@ test('every product is linked from its gallery HTML page', () => {
   );
 });
 
+test('every product has a static print page with raw-HTML SEO tags and JSON-LD', () => {
+  const escapeHtml = (v) =>
+    String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const issues = [];
+  for (const product of allProducts()) {
+    const filePath = path.join(ROOT, 'prints', `${product.id}.html`);
+    if (!fs.existsSync(filePath)) {
+      issues.push(`missing prints/${product.id}.html`);
+      continue;
+    }
+    const html = fs.readFileSync(filePath, 'utf8');
+    const escapedTitle = escapeHtml(product.title);
+    if (!html.includes(`<title>${escapedTitle} | Hawaii Wall Art | G.licious Pics</title>`)) {
+      issues.push(`${product.id}: missing unique <title>`);
+    }
+    if (!html.includes(`<link rel="canonical" href="https://gliciouspics.com/prints/${product.id}.html"`)) {
+      issues.push(`${product.id}: missing canonical URL`);
+    }
+    if (!html.includes('name="description"')) {
+      issues.push(`${product.id}: missing meta description`);
+    }
+    if (!html.includes('property="og:image"') || !html.includes('name="twitter:image"')) {
+      issues.push(`${product.id}: missing OG/Twitter image tags`);
+    }
+    if (!html.includes(`<h1 class="product-title" id="product-title">${escapedTitle}</h1>`)) {
+      issues.push(`${product.id}: missing <h1> with print name`);
+    }
+    if (!html.includes(`alt="${escapedTitle} — `)) {
+      issues.push(`${product.id}: missing descriptive alt text`);
+    }
+    if (!html.includes('"@type": "Product"') || !html.includes('"priceCurrency": "USD"') || !html.includes('"availability": "https://schema.org/InStock"')) {
+      issues.push(`${product.id}: missing complete Product JSON-LD`);
+    }
+  }
+  assert.deepEqual(issues, [], `Static print page issues:\n  - ${issues.join('\n  - ')}`);
+});
+
 test('sitemap.xml contains an entry for every product', () => {
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const missing = [];
   for (const product of allProducts()) {
-    const url = `product.html?id=${product.id}`;
+    const url = `/prints/${product.id}.html`;
     if (!sitemap.includes(url)) {
       missing.push(product.id);
     }

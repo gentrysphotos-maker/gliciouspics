@@ -118,7 +118,7 @@ for (const product of allProducts()) {
   }
 }
 
-// ─── 2. Gallery HTML coverage ──────────────────────────────────────────────
+// ─── 2. Gallery HTML coverage & static print pages ─────────────────────────
 for (const [category, fileName] of Object.entries(GALLERY_PAGE_BY_CATEGORY)) {
   const categoryProducts = productsByCategory(category);
   if (categoryProducts.length === 0) continue;
@@ -130,9 +130,17 @@ for (const [category, fileName] of Object.entries(GALLERY_PAGE_BY_CATEGORY)) {
   }
   const html = fs.readFileSync(galleryPath, 'utf8');
   for (const product of categoryProducts) {
-    if (!html.includes(`product.html?id=${product.id}`)) {
+    if (!html.includes(`prints/${product.id}.html`)) {
       fail(`pages/${fileName}: missing link to product "${product.id}"`);
     }
+  }
+}
+
+for (const product of allProducts()) {
+  if (!product.id) continue;
+  const printPath = path.join(ROOT, 'prints', `${product.id}.html`);
+  if (!fs.existsSync(printPath)) {
+    fail(`prints/${product.id}.html is missing — run \`npm run build:prints\``);
   }
 }
 
@@ -143,7 +151,7 @@ if (!fs.existsSync(sitemapPath)) {
 } else {
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   for (const product of allProducts()) {
-    if (!sitemap.includes(`product.html?id=${product.id}`)) {
+    if (!sitemap.includes(`/prints/${product.id}.html`)) {
       fail(`sitemap.xml: missing entry for product "${product.id}"`);
     }
   }

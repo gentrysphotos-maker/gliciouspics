@@ -30,7 +30,7 @@ var CLARITY_PROJECT_ID = 'y2wbmy76t6';
     var p = pathname.replace(/\/+$/, '') || '/';
     if (p === '/' || /\/index\.html$/.test(p)) return 'home';
     if (/\/cart\.html$/.test(p)) return 'cart';
-    if (/\/product\.html$/.test(p)) return 'product';
+    if (/\/product\.html$/.test(p) || /\/prints\/[^/]+\.html$/.test(p)) return 'product';
     if (/\/(faq|privacy|terms|returns)\.html$/.test(p)) return 'legal';
     if (/\/(underwater|landscapes|flora-fauna|nightscapes|aerial|travel|panoramas)\.html$/.test(p)) return 'gallery';
     if (/404\.html$/.test(p)) return 'not_found';
@@ -46,7 +46,8 @@ var CLARITY_PROJECT_ID = 'y2wbmy76t6';
   }
 
   var params = new URLSearchParams(window.location.search);
-  var productId = params.get('id');
+  var printPathMatch = path.match(/\/prints\/([^/]+)\.html$/);
+  var productId = params.get('id') || (printPathMatch ? decodeURIComponent(printPathMatch[1]) : null);
   if (productId) {
     window.clarity('set', 'product_id', productId);
   }

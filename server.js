@@ -361,7 +361,19 @@ app.get('/pages/product-standard.html', (req, res) => res.redirect(301, '/pages/
 app.get('/pages/product-panorama.html', (req, res) => res.redirect(301, '/pages/product.html'));
 app.get('/pages/product-aerial.html', (req, res) => res.redirect(301, '/pages/product.html'));
 
-const STATIC_DIRS = ['css', 'js', 'pages'];
+// 301 redirect legacy /pages/product.html?id=<id> URLs to static /prints/<id>.html pages
+app.get('/pages/product.html', (req, res, next) => {
+  const id = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+  if (id && /^[a-z0-9-]+$/i.test(id)) {
+    const printFile = path.join(__dirname, 'prints', `${id}.html`);
+    if (fs.existsSync(printFile)) {
+      return res.redirect(301, `/prints/${encodeURIComponent(id)}.html`);
+    }
+  }
+  next();
+});
+
+const STATIC_DIRS = ['css', 'js', 'pages', 'prints'];
 for (const dir of STATIC_DIRS) {
   app.use(`/${dir}`, express.static(path.join(__dirname, dir)));
 }

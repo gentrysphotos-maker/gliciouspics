@@ -85,8 +85,13 @@ async function main() {
   await expectStatus('returns page loads', '/pages/returns.html', 200);
   await expectStatus(
     'product page (sample) loads',
-    `/pages/product.html?id=${sampleProduct.id}`,
+    `/prints/${sampleProduct.id}.html`,
     200
+  );
+  await expectStatus(
+    'legacy product query URL redirects to static page',
+    `/pages/product.html?id=${sampleProduct.id}`,
+    301
   );
   await expectStatus('robots.txt is served', '/robots.txt', 200);
   await expectStatus('sitemap.xml is served', '/sitemap.xml', 200);

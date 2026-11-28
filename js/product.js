@@ -4,10 +4,48 @@
 (() => {
   // ── HELPERS ──────────────────────────────────────────────────────────────
 
-  // Read id parameter from URL query string
+  const CATEGORY_ALT_ADJECTIVES = {
+    underwater: 'Underwater',
+    landscapes: 'Landscape',
+    'flora-fauna': 'Flora & Fauna',
+    nightscapes: 'Nightscape',
+    aerial: 'Aerial',
+    travel: 'Travel',
+    panoramas: 'Panoramic'
+  };
+
+  function isStaticPrintPage() {
+    const mainEl = document.getElementById('main-content');
+    if (mainEl && mainEl.getAttribute('data-product-id')) return true;
+    return /\/prints\/[^/]+\.html$/.test(window.location.pathname);
+  }
+
+  // Read product id from static print page attribute, URL path, or ?id= query param
   function getProductId() {
+    const mainEl = document.getElementById('main-content');
+    const attrId = mainEl && mainEl.getAttribute('data-product-id');
+    if (attrId) return attrId;
+
+    const pathMatch = window.location.pathname.match(/\/prints\/([^/]+)\.html$/);
+    if (pathMatch) return decodeURIComponent(pathMatch[1]);
+
     const params = new URLSearchParams(window.location.search);
     return params.get('id');
+  }
+
+  function getPrintHref(id) {
+    const encoded = encodeURIComponent(id) + '.html';
+    return isStaticPrintPage() ? encoded : '../prints/' + encoded;
+  }
+
+  function getGalleryHref(category) {
+    const file = (category || 'landscapes') + '.html';
+    return isStaticPrintPage() ? '../pages/' + file : file;
+  }
+
+  function getDescriptiveAlt(product) {
+    const adj = CATEGORY_ALT_ADJECTIVES[product.category] || 'Fine Art';
+    return `${product.title} — ${adj} fine art photography print by G.licious Pics`;
   }
 
   // Insert Cloudinary transform params into a bare upload URL
@@ -305,8 +343,7 @@
 
     selected.forEach(p => {
       const card = document.createElement('a');
-      // Point all links to the unified product page with ID
-      card.href = 'product.html?id=' + p.id;
+      card.href = getPrintHref(p.id);
       card.className = 'suggestion-card';
 
       const imgWrap = document.createElement('div');
@@ -351,89 +388,89 @@
 
   // ── RENDER PRODUCT ───────────────────────────────────────────────────────
   function renderProduct(product, allProducts) {
-    // Document Title
-    document.title = product.title + ' — G.licious Pics';
-    
-    // Dynamic SEO Descriptions & Open Graph Metadata
+    const staticPage = isStaticPrintPage();
+    const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
     const description = product.description || 'Fine Art Photography Print by Gentry.';
-    updateMetaTag('name', 'description', description);
-    updateMetaTag('property', 'og:url', window.location.href);
-    updateMetaTag('property', 'og:title', product.title + ' — G.licious Pics');
-    updateMetaTag('property', 'og:description', description);
-    
-    const shareImgUrl = addTransform(product.images.hero, 'f_auto,q_auto,w_1200,h_630,c_fill');
-    updateMetaTag('property', 'og:image', shareImgUrl);
-    
-    // Twitter Cards
-    updateMetaTag('property', 'twitter:url', window.location.href);
-    updateMetaTag('property', 'twitter:title', product.title + ' — G.licious Pics');
-    updateMetaTag('property', 'twitter:description', description);
-    updateMetaTag('property', 'twitter:image', shareImgUrl);
 
-    // Canonical link tag (med-7)
-    const canonicalUrl = 'https://gliciouspics.com/pages/product.html?id=' + product.id;
-    let canonicalTag = document.querySelector('link[rel="canonical"]');
-    if (canonicalTag) {
-      canonicalTag.setAttribute('href', canonicalUrl);
-    } else {
-      canonicalTag = document.createElement('link');
-      canonicalTag.setAttribute('rel', 'canonical');
-      canonicalTag.setAttribute('href', canonicalUrl);
-      document.head.appendChild(canonicalTag);
-    }
+    if (!staticPage) {
+      const pageTitle = product.title + ' | Hawaii Wall Art | G.licious Pics';
+      document.title = pageTitle;
 
-    // Dynamic JSON-LD Structured Data (med-6)
-    let lowPrice = product.startingPrice;
-    let highPrice = product.startingPrice;
-    let offerCount = 0;
-    const priceList = [];
-    
-    Object.keys(product.pricing).forEach(m => {
-      Object.keys(product.pricing[m]).forEach(s => {
-        const val = product.pricing[m][s];
-        if (val != null) {
-          priceList.push(val);
-        }
-      });
-    });
-    if (priceList.length > 0) {
-      lowPrice = Math.min(...priceList);
-      highPrice = Math.max(...priceList);
-      offerCount = priceList.length;
-    }
+      updateMetaTag('name', 'description', description);
+      updateMetaTag('property', 'og:url', canonicalUrl);
+      updateMetaTag('property', 'og:title', pageTitle);
+      updateMetaTag('property', 'og:description', description);
 
-    const jsonLdData = {
-      "@context": "https://schema.org/",
-      "@type": "Product",
-      "name": product.title,
-      "image": [
-        addTransform(product.images.hero, 'f_auto,q_auto,w_1200')
-      ],
-      "description": description,
-      "brand": {
-        "@type": "Brand",
-        "name": "G.licious Pics"
-      },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "USD",
-        "lowPrice": lowPrice.toFixed(2),
-        "highPrice": highPrice.toFixed(2),
-        "offerCount": offerCount.toString(),
-        "price": lowPrice.toFixed(2),
-        "availability": "https://schema.org/InStock",
-        "url": window.location.href
+      const shareImgUrl = addTransform(product.images.hero, 'f_auto,q_auto,w_1200,h_630,c_fill');
+      updateMetaTag('property', 'og:image', shareImgUrl);
+
+      updateMetaTag('name', 'twitter:url', canonicalUrl);
+      updateMetaTag('name', 'twitter:title', pageTitle);
+      updateMetaTag('name', 'twitter:description', description);
+      updateMetaTag('name', 'twitter:image', shareImgUrl);
+
+      let canonicalTag = document.querySelector('link[rel="canonical"]');
+      if (canonicalTag) {
+        canonicalTag.setAttribute('href', canonicalUrl);
+      } else {
+        canonicalTag = document.createElement('link');
+        canonicalTag.setAttribute('rel', 'canonical');
+        canonicalTag.setAttribute('href', canonicalUrl);
+        document.head.appendChild(canonicalTag);
       }
-    };
 
-    const jsonLdSelector = 'script[type="application/ld+json"]';
-    let scriptTag = document.querySelector(jsonLdSelector);
-    if (!scriptTag) {
-      scriptTag = document.createElement('script');
-      scriptTag.setAttribute('type', 'application/ld+json');
-      document.head.appendChild(scriptTag);
+      let lowPrice = product.startingPrice;
+      let highPrice = product.startingPrice;
+      let offerCount = 0;
+      const priceList = [];
+
+      Object.keys(product.pricing).forEach(m => {
+        Object.keys(product.pricing[m]).forEach(s => {
+          const val = product.pricing[m][s];
+          if (val != null) {
+            priceList.push(val);
+          }
+        });
+      });
+      if (priceList.length > 0) {
+        lowPrice = Math.min(...priceList);
+        highPrice = Math.max(...priceList);
+        offerCount = priceList.length;
+      }
+
+      const jsonLdData = {
+        "@context": "https://schema.org/",
+        "@type": "Product",
+        "name": product.title,
+        "image": [
+          addTransform(product.images.hero, 'f_auto,q_auto,w_1200')
+        ],
+        "description": description,
+        "brand": {
+          "@type": "Brand",
+          "name": "G.licious Pics"
+        },
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": lowPrice.toFixed(2),
+          "highPrice": highPrice.toFixed(2),
+          "offerCount": offerCount.toString(),
+          "price": lowPrice.toFixed(2),
+          "availability": "https://schema.org/InStock",
+          "url": canonicalUrl
+        }
+      };
+
+      const jsonLdSelector = 'script[type="application/ld+json"]';
+      let scriptTag = document.querySelector(jsonLdSelector);
+      if (!scriptTag) {
+        scriptTag = document.createElement('script');
+        scriptTag.setAttribute('type', 'application/ld+json');
+        document.head.appendChild(scriptTag);
+      }
+      scriptTag.textContent = JSON.stringify(jsonLdData, null, 2);
     }
-    scriptTag.textContent = JSON.stringify(jsonLdData, null, 2);
 
     // Populate Breadcrumbs (med-9)
     const breadcrumbsEl = document.getElementById('breadcrumbs');
@@ -449,7 +486,7 @@
       shopLink.textContent = 'Shop';
       
       let categoryName = product.category || 'Standard';
-      const categoryUrl = product.category ? product.category + '.html' : 'landscapes.html';
+      const categoryUrl = getGalleryHref(product.category);
       if (product.category === 'flora-fauna') {
         categoryName = 'Plants & Animals';
       } else {
@@ -495,16 +532,21 @@
     const isPano = product.format === 'panorama';
     const displayTransform = isPano ? 'f_auto,q_auto,w_2400' : 'f_auto,q_auto,w_1600';
     const lightboxTransform = isPano ? 'f_auto,q_auto,w_3200' : 'f_auto,q_auto,w_2400';
+    const descriptiveAlt = getDescriptiveAlt(product);
+    const mainImgSrc = addTransform(product.images.hero, displayTransform);
 
     // Main image — display-sized; lightbox uses a larger derivative
     const mainWrap = document.getElementById('main-image-wrap');
-    mainWrap.innerHTML = '';
-    const mainImg = document.createElement('img');
-    mainImg.src = addTransform(product.images.hero, displayTransform);
-    mainImg.alt = product.title;
+    let mainImg = mainWrap.querySelector('img');
+    if (!mainImg || mainImg.getAttribute('src') !== mainImgSrc) {
+      mainWrap.innerHTML = '';
+      mainImg = document.createElement('img');
+      mainImg.src = mainImgSrc;
+      mainWrap.appendChild(mainImg);
+    }
+    mainImg.alt = descriptiveAlt;
     mainImg.decoding = 'async';
     mainImg.fetchPriority = 'high';
-    mainWrap.appendChild(mainImg);
 
     // Thumbnails: hero + extras, deduplicated
     const seen = {};
@@ -516,20 +558,27 @@
     const lightboxUrls = thumbUrls.map(url => addTransform(url, lightboxTransform));
 
     const thumbsEl = document.getElementById('thumbnails');
-    thumbsEl.innerHTML = '';
-    thumbUrls.forEach((url, i) => {
-      const div = document.createElement('div');
-      div.className = 'thumb' + (i === 0 ? ' active' : '');
-      div.onclick = () => selectThumb(i);
-      const img = document.createElement('img');
-      img.src = addTransform(url, THUMB_TRANSFORM);
-      img.alt = product.title + ' view ' + (i + 1);
-      img.decoding = 'async';
-      div.appendChild(img);
-      thumbsEl.appendChild(div);
-    });
+    const existingThumbs = thumbsEl.querySelectorAll('.thumb');
+    if (existingThumbs.length === thumbUrls.length) {
+      existingThumbs.forEach((div, i) => {
+        div.onclick = () => selectThumb(i);
+      });
+    } else {
+      thumbsEl.innerHTML = '';
+      thumbUrls.forEach((url, i) => {
+        const div = document.createElement('div');
+        div.className = 'thumb' + (i === 0 ? ' active' : '');
+        div.onclick = () => selectThumb(i);
+        const img = document.createElement('img');
+        img.src = addTransform(url, THUMB_TRANSFORM);
+        img.alt = product.title + ' — view ' + (i + 1);
+        img.decoding = 'async';
+        div.appendChild(img);
+        thumbsEl.appendChild(div);
+      });
+    }
 
-    setupProductGallery(displayUrls, lightboxUrls, product.title);
+    setupProductGallery(displayUrls, lightboxUrls, descriptiveAlt);
 
     // Price display
     const priceEl = document.getElementById('product-price');
@@ -692,9 +741,25 @@
     if (matEl) matEl.disabled = true;
   }
 
+  function redirectToStaticPrintPage(product) {
+    const targetPath = '../prints/' + encodeURIComponent(product.id) + '.html';
+    const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
+    let canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (canonicalTag) {
+      canonicalTag.setAttribute('href', canonicalUrl);
+    } else {
+      canonicalTag = document.createElement('link');
+      canonicalTag.setAttribute('rel', 'canonical');
+      canonicalTag.setAttribute('href', canonicalUrl);
+      document.head.appendChild(canonicalTag);
+    }
+    window.location.replace(targetPath);
+  }
+
   // ── INIT: fetch products.json then render ─────────────────────────────────
   function init() {
     const id = getProductId();
+    const staticPage = isStaticPrintPage();
     const cached = sessionStorage.getItem('glicious-products');
     if (cached) {
       try {
@@ -702,6 +767,10 @@
         const all = [].concat(data.panoramas || [], data.standard || [], data.aerial || []);
         const product = all.find(p => p.id === id);
         if (product) {
+          if (!staticPage) {
+            redirectToStaticPrintPage(product);
+            return;
+          }
           renderProduct(product, all);
           return;
         }
@@ -727,6 +796,10 @@
         const all = [].concat(data.panoramas || [], data.standard || [], data.aerial || []);
         const product = all.find(p => p.id === id);
 
+        if (product && !staticPage) {
+          redirectToStaticPrintPage(product);
+          return;
+        }
         product ? renderProduct(product, all) : renderNotFound();
       })
       .catch(err => {

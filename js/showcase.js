@@ -100,18 +100,21 @@
 
   function resolveLink(link) {
     if (!link) return '#';
-    const isPagesDir = window.location.pathname.includes('/pages/');
+    const path = window.location.pathname;
+    const inSubdir = path.includes('/pages/') || path.includes('/prints/');
     if (link.includes('.html')) {
-      if (isPagesDir) {
+      if (path.includes('/pages/')) {
         return link.replace(/^pages\//, '');
-      } else {
-        return link.startsWith('pages/') ? link : `pages/${link}`;
       }
+      if (path.includes('/prints/')) {
+        return '../pages/' + link.replace(/^pages\//, '');
+      }
+      return link.startsWith('pages/') ? link : `pages/${link}`;
     }
     // Product slug
-    return isPagesDir
-      ? `product.html?id=${encodeURIComponent(link)}`
-      : `pages/product.html?id=${encodeURIComponent(link)}`;
+    return inSubdir
+      ? `../prints/${encodeURIComponent(link)}.html`
+      : `prints/${encodeURIComponent(link)}.html`;
   }
 
   function renderGrid() {

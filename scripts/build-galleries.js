@@ -372,7 +372,7 @@ Object.keys(categories).forEach(catKey => {
     <div class="gallery-masonry">`;
     items.forEach(p => {
       bodyHtml += `
-      <a href="product.html?id=${p.id}" class="gallery-masonry-item fade-up">
+      <a href="../prints/${p.id}.html" class="gallery-masonry-item fade-up">
         <img src="${addTransform(p.images.hero, 'f_auto,q_auto,w_800')}" alt="${p.title}" loading="lazy" />
         <div class="photo-overlay"><span class="photo-overlay-btn">View + Buy Print</span></div>
       </a>`;
@@ -388,7 +388,7 @@ Object.keys(categories).forEach(catKey => {
     <div class="pano-grid">`;
     horizontalItems.forEach(p => {
       bodyHtml += `
-      <a href="product.html?id=${p.id}" class="pano-item fade-up">
+      <a href="../prints/${p.id}.html" class="pano-item fade-up">
         <img src="${addTransform(p.images.hero, 'f_auto,q_auto,w_2400')}" alt="${p.title}" loading="lazy" />
         <div class="photo-overlay"><span class="photo-overlay-btn">View + Buy Print</span></div>
       </a>`;
@@ -402,7 +402,7 @@ Object.keys(categories).forEach(catKey => {
     <div class="pano-vertical-row" style="margin-top:4px;">`;
       verticalItems.forEach(p => {
         bodyHtml += `
-      <a href="product.html?id=${p.id}" class="pano-item fade-up">
+      <a href="../prints/${p.id}.html" class="pano-item fade-up">
         <img src="${addTransform(p.images.hero, 'f_auto,q_auto,w_1000')}" alt="${p.title}" loading="lazy" />
         <div class="photo-overlay"><span class="photo-overlay-btn">View + Buy Print</span></div>
       </a>`;

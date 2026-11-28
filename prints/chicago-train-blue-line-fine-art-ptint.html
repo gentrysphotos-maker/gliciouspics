@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chicago Blues | Hawaii Wall Art | G.licious Pics</title>
+  <meta name="description" content="Right when we got to this train station, I knew that I was going to get one of my favorite shots of the trip. Chicago has so many stations and each one is unique. The wavy roof and cool blue tones created a really nice ambiance with the lines to framing the train and a few awaiting passengers." />
+  <link rel="canonical" href="https://gliciouspics.com/prints/chicago-train-blue-line-fine-art-ptint.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="../js/cart.js"></script>
+  <style>
+    .product-page {
+      padding: calc(var(--nav-h) + 3rem) 3rem 6rem;
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    /* ── IMAGE COLUMN ── */
+    .main-image-wrap {
+      width: 100%;
+      background: var(--black);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+      transition: height 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .main-image-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+    .main-image-wrap.is-loading img {
+      opacity: 0.72;
+    }
+    .image-loader {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .main-image-wrap.is-loading .image-loader,
+    .product-lightbox.is-loading .image-loader {
+      opacity: 1;
+      animation: product-image-spin 0.65s linear infinite;
+    }
+    @keyframes product-image-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .thumbnails {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .thumb {
+      width: 80px;
+      height: 80px;
+      background: #1e1e1e;
+      border: 2px solid transparent;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color var(--transition), opacity var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.7;
+    }
+
+    .thumb:hover {
+      opacity: 1;
+      border-color: var(--silver);
+    }
+
+    .thumb.active {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .thumb:hover img { transform: scale(1.05); }
+
+    /* ── INFO COLUMN ── */
+    .product-info {
+      position: sticky;
+      top: calc(var(--nav-h) + 2rem);
+    }
+
+    .product-eyebrow {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .product-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--white);
+      margin-bottom: 1.25rem;
+    }
+
+    .product-description {
+      color: var(--silver);
+      font-size: 0.9rem;
+      line-height: 1.85;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--mid);
+    }
+
+    /* ── PRICE ── */
+    .product-price {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: var(--accent);
+      margin-bottom: 1.75rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── FORM CONTROLS ── */
+    .product-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field-label {
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field-select,
+    .field-qty {
+      background: var(--charcoal);
+      border: 1px solid var(--mid);
+      color: var(--light);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 300;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color var(--transition);
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .field-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236a6a6a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    .field-select:focus,
+    .field-qty:focus {
+      border-color: var(--accent);
+    }
+
+    .field-qty {
+      width: 100px;
+    }
+
+    /* ── BUY ACTIONS ── */
+    .product-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn-add-to-cart {
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+    }
+
+    .custom-size-link {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      transition: color var(--transition);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .custom-size-link:hover { color: var(--accent); }
+
+    /* ── ACCORDIONS ── */
+    .product-accordions {
+      margin-top: 2rem;
+      border-top: 1px solid var(--mid);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--mid);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 1.1rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--white);
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+    .accordion-trigger:hover { color: var(--accent); }
+    .accordion-item.open .accordion-trigger { color: var(--accent); }
+
+    .accordion-icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+    .accordion-icon::before,
+    .accordion-icon::after {
+      content: '';
+      position: absolute;
+      background: currentColor;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .accordion-icon::before { width: 100%; height: 1px; top: 50%; left: 0; transform: translateY(-50%); }
+    .accordion-icon::after  { width: 1px; height: 100%; left: 50%; top: 0; transform: translateX(-50%); }
+    .accordion-item.open .accordion-icon::after { opacity: 0; transform: translateX(-50%) rotate(90deg); }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .accordion-body-inner {
+      padding: 0 0 1.25rem;
+      color: var(--silver);
+      font-size: 0.875rem;
+      line-height: 1.85;
+    }
+    .accordion-body-inner p { margin-bottom: 0.75rem; }
+    .accordion-body-inner p:last-child { margin-bottom: 0; }
+    .accordion-body-inner strong { color: var(--light); font-weight: 400; }
+
+    /* ── SUGGESTIONS ── */
+    .suggestions-section {
+      margin-top: 6rem;
+      padding-top: 4rem;
+      border-top: 1px solid var(--mid);
+    }
+    .suggestions-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 300;
+      margin-bottom: 2rem;
+      color: var(--white);
+    }
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .suggestion-card {
+      text-decoration: none;
+      display: block;
+      group: hover;
+    }
+    .suggestion-img-wrap {
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border: none;
+      background: var(--black);
+      margin-bottom: 0.75rem;
+    }
+    .suggestion-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .suggestion-card:hover .suggestion-img-wrap img {
+      transform: scale(1.05);
+    }
+    .suggestion-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--light);
+      margin-bottom: 0.25rem;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    .suggestion-price {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .product-layout {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: unset;
+        gap: 0;
+      }
+      .product-info {
+        display: contents;
+        position: static;
+      }
+      #breadcrumbs {
+        order: 1;
+        margin-bottom: 0.5rem;
+      }
+      .product-eyebrow {
+        order: 2;
+        margin-bottom: 0.35rem;
+      }
+      .product-title {
+        order: 3;
+        margin-bottom: 0.75rem;
+      }
+      .product-images {
+        order: 4;
+        margin-bottom: 2rem;
+      }
+      .product-price { order: 5; }
+      .product-fields { order: 6; }
+      .product-actions { order: 7; }
+      .product-accordions { order: 8; }
+      .suggestions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .product-page {
+        padding: calc(var(--nav-h) + 1.25rem) 1.5rem 4rem;
+      }
+      #breadcrumbs {
+        margin-bottom: 0.35rem;
+      }
+      .product-eyebrow {
+        margin-bottom: 0.25rem;
+      }
+      .product-title {
+        margin-bottom: 0.5rem;
+      }
+      .product-images {
+        margin-bottom: 1.75rem;
+      }
+      .thumbnails {
+        gap: 0.4rem;
+      }
+      .suggestions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field-error-msg {
+      color: #e05c5c;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: none;
+      line-height: 1.4;
+      border-left: 2px solid #e05c5c;
+      padding-left: 0.75rem;
+      animation: fadeInError 0.3s ease forwards;
+    }
+    @keyframes fadeInError {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── BREADCRUMBS ── */
+    .breadcrumbs {
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .breadcrumbs a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    .breadcrumbs a:hover {
+      color: var(--accent);
+    }
+    .breadcrumbs-separator {
+      color: var(--mid);
+    }
+    .breadcrumbs-current {
+      color: var(--silver);
+    }
+
+    /* ── FORMAT PANORAMA CUSTOM LAYOUT ── */
+    .product-layout.format-panorama {
+      display: flex;
+      flex-direction: column;
+      grid-template-columns: unset;
+      gap: 0;
+    }
+    .product-layout.format-panorama .product-info {
+      position: static;
+      display: contents;
+    }
+    .product-layout.format-panorama #breadcrumbs {
+      order: 1;
+      margin-bottom: 0.5rem;
+    }
+    .product-layout.format-panorama .product-eyebrow {
+      order: 2;
+      margin-bottom: 0.35rem;
+    }
+    .product-layout.format-panorama .product-title {
+      order: 3;
+      margin-bottom: 0.75rem;
+    }
+    .product-layout.format-panorama .product-images {
+      order: 4;
+      margin-bottom: 2rem;
+    }
+    .product-layout.format-panorama .product-price { order: 5; }
+    .product-layout.format-panorama .product-fields { order: 6; }
+    .product-layout.format-panorama .product-actions { order: 7; }
+    .product-layout.format-panorama .product-accordions { order: 8; }
+    .product-layout.format-panorama .main-image-wrap img {
+      max-height: 50vh;
+    }
+
+    /* ── IMAGE LIGHTBOX ── */
+    .product-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.5rem 3rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .product-lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .product-lightbox-inner {
+      max-width: min(96vw, 1400px);
+      max-height: calc(100vh - 6rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-lightbox-zoom {
+      overflow: hidden;
+      line-height: 0;
+      max-width: min(96vw, 1400px);
+      max-height: calc(100vh - 6rem);
+      cursor: default;
+    }
+    .product-lightbox-zoom img {
+      max-width: min(96vw, 1400px);
+      max-height: calc(100vh - 6rem);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.25s ease;
+    }
+    .product-lightbox.is-loading .product-lightbox-zoom img {
+      opacity: 0.72;
+    }
+    .product-lightbox-close,
+    .product-lightbox-nav {
+      position: absolute;
+      background: rgba(20, 20, 20, 0.85);
+      border: 1px solid var(--mid);
+      color: var(--white);
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .product-lightbox-close:hover,
+    .product-lightbox-nav:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .product-lightbox-close {
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-lightbox-nav {
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-lightbox-prev { left: 1rem; }
+    .product-lightbox-next { right: 1rem; }
+    .product-lightbox-nav[disabled] {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+    .product-lightbox-counter {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-ui);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+  </style>
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="product" />
+  <meta property="og:url" content="https://gliciouspics.com/prints/chicago-train-blue-line-fine-art-ptint.html" />
+  <meta property="og:title" content="Chicago Blues | Hawaii Wall Art | G.licious Pics" />
+  <meta property="og:description" content="Right when we got to this train station, I knew that I was going to get one of my favorite shots of the trip. Chicago has so many stations and each one is unique. The wavy roof and cool blue tones created a really nice ambiance with the lines to framing the train and a few awaiting passengers." />
+  <meta property="og:image" content="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/v1778877846/gliciouspics/travel/chicago-train-blue-line-fine-art-ptint.jpg" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://gliciouspics.com/prints/chicago-train-blue-line-fine-art-ptint.html" />
+  <meta name="twitter:title" content="Chicago Blues | Hawaii Wall Art | G.licious Pics" />
+  <meta name="twitter:description" content="Right when we got to this train station, I knew that I was going to get one of my favorite shots of the trip. Chicago has so many stations and each one is unique. The wavy roof and cool blue tones created a really nice ambiance with the lines to framing the train and a few awaiting passengers." />
+  <meta name="twitter:image" content="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,w_1200,h_630,c_fill/v1778877846/gliciouspics/travel/chicago-train-blue-line-fine-art-ptint.jpg" />
+
+  <!-- Product Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "Chicago Blues",
+  "image": [
+    "https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,w_1200/v1778877846/gliciouspics/travel/chicago-train-blue-line-fine-art-ptint.jpg"
+  ],
+  "description": "Right when we got to this train station, I knew that I was going to get one of my favorite shots of the trip. Chicago has so many stations and each one is unique. The wavy roof and cool blue tones created a really nice ambiance with the lines to framing the train and a few awaiting passengers.",
+  "brand": {
+    "@type": "Brand",
+    "name": "G.licious Pics"
+  },
+  "offers": {
+    "@type": "AggregateOffer",
+    "priceCurrency": "USD",
+    "lowPrice": "60.00",
+    "highPrice": "500.00",
+    "offerCount": "13",
+    "price": "60.00",
+    "availability": "https://schema.org/InStock",
+    "url": "https://gliciouspics.com/prints/chicago-train-blue-line-fine-art-ptint.html"
+  }
+}
+  </script>
+  <!-- Microsoft Clarity -->
+  <script src="../js/clarity.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+  <header class="site-header" id="site-header">
+  <a href="../index.html" class="logo">G.licious</a>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="site-nav" id="site-nav">
+    <a href="../index.html" class="nav-link ">Home</a>
+    <div class="nav-dropdown">
+      <button class="nav-link dropdown-trigger active" type="button" aria-haspopup="true" aria-expanded="false">Shop <span class="dropdown-chevron" aria-hidden="true">▾</span></button>
+      <div class="dropdown-menu">
+        <a href="../pages/underwater.html">Underwater</a>
+        <a href="../pages/landscapes.html">Landscapes</a>
+        <a href="../pages/flora-fauna.html">Plants &amp; Animals</a>
+        <a href="../pages/nightscapes.html">Nightscapes</a>
+        <a href="../pages/aerial.html">Aerial</a>
+        <a href="../pages/travel.html">Travel</a>
+        <a href="../pages/panoramas.html">Panoramas</a>
+      </div>
+    </div>
+    <a href="../pages/showcase.html" class="nav-link ">Showcase</a>
+    <a href="../index.html#about" class="nav-link">About</a>
+    <a href="../index.html#contact" class="nav-link">Contact</a>
+    <div class="nav-socials">
+      <a href="../pages/cart.html" class="nav-cart " aria-label="View Cart">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+
+  <main id="main-content" class="product-page" data-product-id="chicago-train-blue-line-fine-art-ptint">
+    <div class="product-layout format-standard">
+
+      <!-- LEFT: Image Column -->
+      <div class="product-images">
+        <div class="main-image-wrap" id="main-image-wrap">
+          <img src="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,w_1600/v1778877846/gliciouspics/travel/chicago-train-blue-line-fine-art-ptint.jpg" alt="Chicago Blues — Travel fine art photography print by G.licious Pics" decoding="async" fetchpriority="high" />
+        </div>
+
+        <div class="thumbnails" id="thumbnails">
+          <div class="thumb active">
+            <img src="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,c_fill,w_300,h_300/v1778877846/gliciouspics/travel/chicago-train-blue-line-fine-art-ptint.jpg" alt="Chicago Blues — view 1" decoding="async" />
+          </div>
+          <div class="thumb">
+            <img src="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,c_fill,w_300,h_300/v1779768517/gliciouspics/travel/black frame/chicago-street-photography-train-travel-photography-framed-02.jpg" alt="Chicago Blues — view 2" decoding="async" />
+          </div>
+          <div class="thumb">
+            <img src="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,c_fill,w_300,h_300/v1779769394/gliciouspics/travel/room mockups/living-room-mockup-print-59.jpg" alt="Chicago Blues — view 3" decoding="async" />
+          </div>
+          <div class="thumb">
+            <img src="https://res.cloudinary.com/dbqfibadw/image/upload/f_auto,q_auto,c_fill,w_300,h_300/v1780708422/gliciouspics/travel/metal mockups/travel-photo-metal-mockup-14.jpg" alt="Chicago Blues — view 4" decoding="async" />
+          </div>
+        </div>
+
+        <p class="product-description" id="product-description">Right when we got to this train station, I knew that I was going to get one of my favorite shots of the trip. Chicago has so many stations and each one is unique. The wavy roof and cool blue tones created a really nice ambiance with the lines to framing the train and a few awaiting passengers.</p>
+      </div>
+
+      <!-- RIGHT: Product Info Column -->
+      <div class="product-info">
+        <div class="breadcrumbs" id="breadcrumbs"><a href="../index.html">Home</a><span class="breadcrumbs-separator"> / </span><a href="../index.html#galleries">Shop</a><span class="breadcrumbs-separator"> / </span><a href="../pages/travel.html">Travel</a><span class="breadcrumbs-separator"> / </span><span class="breadcrumbs-current">Chicago Blues</span></div>
+        <span class="product-eyebrow">Fine Art Print</span>
+        <h1 class="product-title" id="product-title">Chicago Blues</h1>
+
+        <!-- Price -->
+        <div class="product-price" id="product-price">Starting at $60.00</div>
+
+        <!-- Dropdowns -->
+        <div class="product-fields">
+          <div class="field-group">
+            <label class="field-label" for="select-material">Print Material</label>
+            <select class="field-select" id="select-material">
+              <option value="">Select</option>
+            </select>
+            <div id="metal-notice" class="field-notice" style="display: none;">⚠️ Metal prints ship to US addresses only</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="select-size">Print Size</label>
+            <select class="field-select" id="select-size">
+              <option value="">Select</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="qty">Quantity</label>
+            <input class="field-qty" type="number" id="qty" value="1" min="1" />
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="product-actions">
+          <div class="field-error-msg" id="validation-error"></div>
+          <button class="btn-primary btn-add-to-cart" id="add-to-cart-btn">Add to Cart</button>
+          <a href="../index.html#contact" class="custom-size-link">Request a Custom Size</a>
+        </div>
+
+        <!-- Accordions -->
+        <div class="product-accordions">
+
+          <!-- Material Options -->
+          <div class="accordion-item open" id="acc-materials">
+            <button class="accordion-trigger" aria-expanded="true">
+              Material Options
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-body-inner">
+                <p><strong>Please note, All Prints Come Unframed</strong></p>
+                <p><strong>Lustre Paper:</strong> A semi-gloss finish that balances glossy and matte paper, offering reduced glare and fingerprints while maintaining excellent color saturation and contrast. (My preferred choice for paper!)</p>
+                <p><strong>Matte Paper:</strong> A smooth, glare-free, non-reflective finish with muted colors, great for fine art and black &amp; white.</p>
+                <p><strong>Chromaluxe Metal:</strong> Made using a ChromaLuxe&reg; metal substrate &mdash; vibrant, lightweight, durable, waterproof, scratch-resistant and eco-friendly prints made with recycled material that is 100% recyclable. (My overall preferred choice &mdash; metal prints are the most vivid and vibrant!)</p>
+                <p>All are great options. Metal is more of a modern statement piece, while Lustre prints are more classic.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shipping -->
+          <div class="accordion-item" id="acc-shipping">
+            <button class="accordion-trigger" aria-expanded="false">
+              Shipping
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-body-inner">
+                <p>Free Shipping to the US and many other countries. Feel free to reach out via email with any questions about shipping.</p>
+                <p>Orders take between 2-4 days for processing and production.</p>
+                <p>After your order has been processed, shipping times vary. US orders typically take 5-7 days and international orders take 7 or more days depending on the destination.</p>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /product-accordions -->
+
+      </div>
+
+    </div>
+
+    <!-- YOU MIGHT ALSO LIKE -->
+    <div class="suggestions-section">
+      <h3 class="suggestions-title">You Might Also Like</h3>
+      <div class="suggestions-grid" id="suggestions-grid">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <div class="product-lightbox" id="product-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="product-lightbox-close" id="product-lightbox-close" aria-label="Close preview">&times;</button>
+    <button type="button" class="product-lightbox-nav product-lightbox-prev" id="product-lightbox-prev" aria-label="Previous image">&#8249;</button>
+    <button type="button" class="product-lightbox-nav product-lightbox-next" id="product-lightbox-next" aria-label="Next image">&#8250;</button>
+    <div class="product-lightbox-inner">
+      <div class="product-lightbox-zoom" id="product-lightbox-zoom">
+        <img id="product-lightbox-img" src="" alt="">
+      </div>
+    </div>
+    <p class="product-lightbox-counter" id="product-lightbox-counter"></p>
+  </div>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <a href="../index.html" class="footer-logo">G.licious</a>
+    <nav class="footer-nav">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#galleries">Shop</a>
+      <a href="../pages/showcase.html">Showcase</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+      <a href="../pages/faq.html">FAQ</a>
+      <a href="../pages/privacy.html">Privacy Policy</a>
+      <a href="../pages/terms.html">Terms of Service</a>
+      <a href="../pages/returns.html">Returns &amp; Refunds</a>
+    </nav>
+    <div class="footer-socials">
+      <a href="https://instagram.com/g.liciouspics" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"></circle>
+        </svg>
+      </a>
+    </div>
+    <p class="footer-copy">© 2026 G.licious Pics by Gentry. All rights reserved.</p>
+  </div>
+</footer>
+
+
+  <script src="../js/main.js"></script>
+  <script src="../js/product.js"></script>
+</body>
+</html>

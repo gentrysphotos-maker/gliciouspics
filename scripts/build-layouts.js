@@ -4,17 +4,20 @@ const path = require('path');
 const rootDir = path.join(__dirname, '..');
 const templatesDir = path.join(rootDir, 'templates');
 const pagesDir = path.join(rootDir, 'pages');
+const printsDir = path.join(rootDir, 'prints');
 
 const headerTemplate = fs.readFileSync(path.join(templatesDir, 'header.html'), 'utf8');
 const footerTemplate = fs.readFileSync(path.join(templatesDir, 'footer.html'), 'utf8');
 
-function compileLayout(filePath, isRoot) {
+function compileLayout(filePath, dirName) {
+  const isRoot = dirName === '';
+  const isPrints = dirName === 'prints';
   const filename = path.basename(filePath);
   let content = fs.readFileSync(filePath, 'utf8');
   content = content.replace(/\r\n/g, '\n');
 
   // Relative prefix logic
-  const pagesPrefix = isRoot ? 'pages/' : '';
+  const pagesPrefix = isRoot ? 'pages/' : isPrints ? '../pages/' : '';
   const indexLink = isRoot ? 'index.html' : '../index.html';
   const aboutLink = isRoot ? '#about' : '../index.html#about';
   const contactLink = isRoot ? '#contact' : '../index.html#contact';
@@ -32,16 +35,19 @@ function compileLayout(filePath, isRoot) {
     cartActive = 'active';
   } else if (filename === 'showcase.html') {
     showcaseActive = 'active';
-  } else if ([
-    'underwater.html',
-    'landscapes.html',
-    'flora-fauna.html',
-    'nightscapes.html',
-    'aerial.html',
-    'travel.html',
-    'panoramas.html',
-    'product.html'
-  ].includes(filename)) {
+  } else if (
+    isPrints ||
+    [
+      'underwater.html',
+      'landscapes.html',
+      'flora-fauna.html',
+      'nightscapes.html',
+      'aerial.html',
+      'travel.html',
+      'panoramas.html',
+      'product.html'
+    ].includes(filename)
+  ) {
     shopActive = 'active';
   }
 
@@ -97,7 +103,7 @@ function compileLayout(filePath, isRoot) {
 
   // 4. Accessibility: Add skip to content link if not already present
   // Clean any old skip-to-content links first to avoid duplicates
-  content = content.replace(/<a href="#main-content" class="skip-to-content">[\s\S]*?<\/a>/gi, '');
+  content = content.replace(/<a href="#main-content" class="skip-to-content">[\s\S]*?<\/a>\s*/gi, '');
   
   const skipLink = `  <a href="#main-content" class="skip-to-content">Skip to content</a>`;
   const bodyOpenMatch = content.match(/(<body[^>]*>)/i);
@@ -106,22 +112,23 @@ function compileLayout(filePath, isRoot) {
     content = content.replace(bodyOpenTag, `${bodyOpenTag}\n${skipLink}`);
   }
 
-  // 5. Accessibility: Ensure <main> has id="main-content"
-  // First, normalize any existing main id
-  content = content.replace(/<main\s+([^>]*?)id="main-content"([^>]*?)>/gi, '<main $1 $2>');
+  // 5. Accessibility: Ensure <main> has id="main-content" without accumulating whitespace
+  content = content.replace(/<main\s+([^>]*?)id="main-content"([^>]*?)>/gi, (_, before, after) => {
+    const rest = `${before} ${after}`.replace(/\s+/g, ' ').trim();
+    return rest ? `<main ${rest}>` : '<main>';
+  });
   content = content.replace(/<main\s+id="main-content"\s*>/gi, '<main>');
-  
-  // Now add id="main-content" to the opening <main> tag
+
   content = content.replace(/<main(\s+[^>]*?)?>/gi, (match, attrs) => {
     if (attrs) {
-      // If there are other attributes, append id="main-content"
-      return `<main id="main-content"${attrs}>`;
+      const cleaned = attrs.replace(/\s+/g, ' ').trim();
+      return cleaned ? `<main id="main-content" ${cleaned}>` : '<main id="main-content">';
     }
     return `<main id="main-content">`;
   });
 
   fs.writeFileSync(filePath, content, 'utf8');
-  console.log(`Updated layout for ${isRoot ? '' : 'pages/'}${filename}`);
+  console.log(`Updated layout for ${dirName ? dirName + '/' : ''}${filename}`);
 }
 
 // 1. Process root pages
@@ -129,7 +136,7 @@ const rootPages = ['index.html', '404.html'];
 rootPages.forEach(file => {
   const filePath = path.join(rootDir, file);
   if (fs.existsSync(filePath)) {
-    compileLayout(filePath, true);
+    compileLayout(filePath, '');
   }
 });
 
@@ -139,7 +146,16 @@ const pageFiles = fs.readdirSync(pagesDir).filter(file => file.endsWith('.html')
 
 pageFiles.forEach(file => {
   const filePath = path.join(pagesDir, file);
-  compileLayout(filePath, false);
+  compileLayout(filePath, 'pages');
 });
+
+// 3. Process all generated product pages in prints/
+if (fs.existsSync(printsDir)) {
+  const printFiles = fs.readdirSync(printsDir).filter(file => file.endsWith('.html'));
+  printFiles.forEach(file => {
+    const filePath = path.join(printsDir, file);
+    compileLayout(filePath, 'prints');
+  });
+}
 
 console.log('Successfully completed building layouts for all pages!');
