@@ -42,6 +42,9 @@
   }
 
   function getDescriptiveAlt(product) {
+    if (typeof product.imageAlt === 'string' && product.imageAlt.trim()) {
+      return product.imageAlt.trim();
+    }
     const adj = CATEGORY_ALT_ADJECTIVES[product.category] || 'Fine Art';
     return `${product.title} — ${adj} fine art photography print by G.licious Pics`;
   }
@@ -388,10 +391,15 @@
   function renderProduct(product, allProducts) {
     const staticPage = isStaticPrintPage();
     const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
-    const description = product.description || 'Fine Art Photography Print by Gentry.';
+    const description =
+      (typeof product.seoDescription === 'string' && product.seoDescription.trim()) ||
+      product.description ||
+      'Fine Art Photography Print by Gentry.';
 
     if (!staticPage) {
-      const pageTitle = product.title + ' | Hawaii Wall Art | G.licious Pics';
+      const pageTitle =
+        (typeof product.seoTitle === 'string' && product.seoTitle.trim()) ||
+        (product.title + ' | Hawaii Wall Art | G.licious Pics');
       document.title = pageTitle;
 
       updateMetaTag('name', 'description', description);

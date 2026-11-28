@@ -67,6 +67,13 @@ test('products.json: every product has the required fields', () => {
       Object.keys(product.pricing).length > 0,
       `product ${product.id} has empty pricing`
     );
+    for (const seoField of ['seoTitle', 'seoDescription', 'imageAlt']) {
+      assert.equal(
+        typeof product[seoField],
+        'string',
+        `product ${product.id} ${seoField} must be a string placeholder`
+      );
+    }
   }
 });
 
@@ -239,4 +246,67 @@ test('sitemap.xml contains all gallery + static pages', () => {
       `sitemap.xml missing entry for ${urlSuffix}`
     );
   }
+});
+
+test('build-prints uses custom seoTitle, seoDescription, and imageAlt when set, keeping short name in h1 and JSON-LD name', () => {
+  const { extractProductSections, renderPrintPage } = require('../scripts/build-prints');
+  const templateHtml = fs.readFileSync(path.join(ROOT, 'pages', 'product.html'), 'utf8');
+  const sections = extractProductSections(templateHtml);
+
+  const sample = {
+    id: 'test-honu-print',
+    title: 'Hidden Honu',
+    category: 'underwater',
+    format: 'standard',
+    description: 'Short body description of a Hawaiian green sea turtle.',
+    seoTitle: 'Hawaiian Green Sea Turtle Fine Art Print | Ocean Wall Art | G.licious Pics',
+    seoDescription: 'Museum-quality underwater wall art print of a Hawaiian green sea turtle resting on coral.',
+    imageAlt: 'Hawaiian green sea turtle resting beneath a coral ledge in clear Oahu ocean water',
+    startingPrice: 50,
+    images: {
+      hero: 'https://res.cloudinary.com/dbqfibadw/image/upload/v1/gliciouspics/underwater/test.jpg',
+      thumbnails: []
+    },
+    pricing: { 'Lustre Paper': { '12x18': 50 } }
+  };
+
+  const html = renderPrintPage(sample, sections);
+  assert.ok(html.includes(`<title>${sample.seoTitle}</title>`));
+  assert.ok(html.includes(`<meta property="og:title" content="${sample.seoTitle}" />`));
+  assert.ok(html.includes(`<meta name="twitter:title" content="${sample.seoTitle}" />`));
+  assert.ok(html.includes(`<meta name="description" content="${sample.seoDescription}" />`));
+  assert.ok(html.includes(`<meta property="og:description" content="${sample.seoDescription}" />`));
+  assert.ok(html.includes(`<meta name="twitter:description" content="${sample.seoDescription}" />`));
+  assert.ok(html.includes(`alt="${sample.imageAlt}"`));
+  assert.ok(html.includes(`<h1 class="product-title" id="product-title">${sample.title}</h1>`));
+  assert.ok(html.includes(`"name": "${sample.title}"`));
+  assert.ok(html.includes(`"description": "${sample.seoDescription}"`));
+});
+
+test('build-prints falls back to default title, description, and alt when SEO fields are empty or missing', () => {
+  const { extractProductSections, renderPrintPage } = require('../scripts/build-prints');
+  const templateHtml = fs.readFileSync(path.join(ROOT, 'pages', 'product.html'), 'utf8');
+  const sections = extractProductSections(templateHtml);
+
+  const sample = {
+    id: 'test-honu-print',
+    title: 'Hidden Honu',
+    category: 'underwater',
+    format: 'standard',
+    description: 'Short body description of a Hawaiian green sea turtle.',
+    seoTitle: '',
+    seoDescription: '   ',
+    startingPrice: 50,
+    images: {
+      hero: 'https://res.cloudinary.com/dbqfibadw/image/upload/v1/gliciouspics/underwater/test.jpg',
+      thumbnails: []
+    },
+    pricing: { 'Lustre Paper': { '12x18': 50 } }
+  };
+
+  const html = renderPrintPage(sample, sections);
+  assert.ok(html.includes('<title>Hidden Honu | Hawaii Wall Art | G.licious Pics</title>'));
+  assert.ok(html.includes(`<meta name="description" content="${sample.description}" />`));
+  assert.ok(html.includes('alt="Hidden Honu — Underwater fine art photography print by G.licious Pics"'));
+  assert.ok(html.includes(`"description": "${sample.description}"`));
 });

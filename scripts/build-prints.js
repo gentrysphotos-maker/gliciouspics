@@ -86,7 +86,27 @@ function getPriceBounds(product) {
   };
 }
 
+function getSeoTitle(product) {
+  if (typeof product.seoTitle === 'string' && product.seoTitle.trim()) {
+    return product.seoTitle.trim();
+  }
+  return `${product.title} | Hawaii Wall Art | G.licious Pics`;
+}
+
+function getSeoDescription(product) {
+  if (typeof product.seoDescription === 'string' && product.seoDescription.trim()) {
+    return product.seoDescription.trim();
+  }
+  if (typeof product.description === 'string' && product.description.trim()) {
+    return product.description.trim();
+  }
+  return `Fine art photography print of ${product.title} by G.licious Pics.`;
+}
+
 function getDescriptiveAlt(product) {
+  if (typeof product.imageAlt === 'string' && product.imageAlt.trim()) {
+    return product.imageAlt.trim();
+  }
   const adj = CATEGORY_ALT_ADJECTIVES[product.category] || 'Fine Art';
   return `${product.title} — ${adj} fine art photography print by G.licious Pics`;
 }
@@ -142,10 +162,10 @@ function extractProductSections(templateHtml) {
 }
 
 function renderPrintPage(product, sections) {
-  const pageTitle = `${product.title} | Hawaii Wall Art | G.licious Pics`;
-  const description =
-    (product.description && product.description.trim()) ||
-    `Fine art photography print of ${product.title} by G.licious Pics.`;
+  const pageTitle = getSeoTitle(product);
+  const seoDescription = getSeoDescription(product);
+  const bodyDescription =
+    (product.description && product.description.trim()) || seoDescription;
   const canonicalUrl = `${SITE_URL}/prints/${encodeURIComponent(product.id)}.html`;
   const shareImgUrl = addTransform(
     product.images.hero,
@@ -183,7 +203,7 @@ function renderPrintPage(product, sections) {
     '@type': 'Product',
     name: product.title,
     image: [schemaImgUrl],
-    description,
+    description: seoDescription,
     brand: {
       '@type': 'Brand',
       name: 'G.licious Pics'
@@ -209,7 +229,7 @@ function renderPrintPage(product, sections) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(pageTitle)}</title>
-  <meta name="description" content="${escapeHtml(description)}" />
+  <meta name="description" content="${escapeHtml(seoDescription)}" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -222,14 +242,14 @@ function renderPrintPage(product, sections) {
   <meta property="og:type" content="product" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:title" content="${escapeHtml(pageTitle)}" />
-  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:description" content="${escapeHtml(seoDescription)}" />
   <meta property="og:image" content="${escapeHtml(shareImgUrl)}" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="${escapeHtml(canonicalUrl)}" />
   <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
-  <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:description" content="${escapeHtml(seoDescription)}" />
   <meta name="twitter:image" content="${escapeHtml(shareImgUrl)}" />
 
   <!-- Product Structured Data -->
@@ -253,7 +273,7 @@ ${jsonLdScript}
 ${thumbsHtml}
         </div>
 
-        <p class="product-description" id="product-description">${escapeHtml(description)}</p>
+        <p class="product-description" id="product-description">${escapeHtml(bodyDescription)}</p>
       </div>
 
       <!-- RIGHT: Product Info Column -->
@@ -313,4 +333,14 @@ function main() {
   console.log(`Generated ${allProducts.length} static print page(s) in prints/`);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  extractProductSections,
+  getDescriptiveAlt,
+  getSeoDescription,
+  getSeoTitle,
+  renderPrintPage
+};
