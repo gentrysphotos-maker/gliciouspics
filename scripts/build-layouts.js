@@ -13,15 +13,16 @@ function compileLayout(filePath, dirName) {
   const isRoot = dirName === '';
   const isPrints = dirName === 'prints';
   const filename = path.basename(filePath);
+  const useRootRelative = isPrints || filename === '404.html';
   let content = fs.readFileSync(filePath, 'utf8');
   content = content.replace(/\r\n/g, '\n');
 
-  // Relative prefix logic
-  const pagesPrefix = isRoot ? 'pages/' : isPrints ? '../pages/' : '';
-  const indexLink = isRoot ? 'index.html' : '../index.html';
-  const aboutLink = isRoot ? '#about' : '../index.html#about';
-  const contactLink = isRoot ? '#contact' : '../index.html#contact';
-  const shopFooterLink = isRoot ? '#galleries' : '../index.html#galleries';
+  // Relative or root-relative prefix logic
+  const pagesPrefix = useRootRelative ? '/pages/' : isRoot ? 'pages/' : '';
+  const indexLink = useRootRelative ? '/' : isRoot ? 'index.html' : '../index.html';
+  const aboutLink = useRootRelative ? '/#about' : isRoot ? '#about' : '../index.html#about';
+  const contactLink = useRootRelative ? '/#contact' : isRoot ? '#contact' : '../index.html#contact';
+  const shopFooterLink = useRootRelative ? '/#galleries' : isRoot ? '#galleries' : '../index.html#galleries';
 
   // Active status
   let homeActive = '';
@@ -91,7 +92,7 @@ function compileLayout(filePath, dirName) {
   }
 
   // 3. Microsoft Clarity — inject once in <head> on every page
-  const claritySrc = isRoot ? 'js/clarity.js' : '../js/clarity.js';
+  const claritySrc = useRootRelative ? '/js/clarity.js' : isRoot ? 'js/clarity.js' : '../js/clarity.js';
   content = content.replace(/\s*<!-- Microsoft Clarity -->\s*<script src="[^"]*js\/clarity\.js"><\/script>/g, '');
   content = content.replace(/\s*<script src="[^"]*js\/clarity\.js"><\/script>/g, '');
   if (/<\/head>/i.test(content)) {

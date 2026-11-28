@@ -48,9 +48,7 @@
 
   async function loadData() {
     try {
-      const isPagesDir = window.location.pathname.includes('/pages/');
-      const jsonPath = isPagesDir ? '../showcase.json' : 'showcase.json';
-      const res = await fetch(jsonPath);
+      const res = await fetch('/showcase.json');
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       showcaseItems = await res.json();
     } catch (err) {
@@ -100,21 +98,11 @@
 
   function resolveLink(link) {
     if (!link) return '#';
-    const path = window.location.pathname;
-    const inSubdir = path.includes('/pages/') || path.includes('/prints/');
     if (link.includes('.html')) {
-      if (path.includes('/pages/')) {
-        return link.replace(/^pages\//, '');
-      }
-      if (path.includes('/prints/')) {
-        return '../pages/' + link.replace(/^pages\//, '');
-      }
-      return link.startsWith('pages/') ? link : `pages/${link}`;
+      return '/pages/' + link.replace(/^pages\//, '');
     }
     // Product slug
-    return inSubdir
-      ? `../prints/${encodeURIComponent(link)}.html`
-      : `prints/${encodeURIComponent(link)}.html`;
+    return `/prints/${encodeURIComponent(link)}.html`;
   }
 
   function renderGrid() {

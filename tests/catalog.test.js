@@ -134,7 +134,7 @@ test('every product is linked from its gallery HTML page', () => {
     if (categoryProducts.length === 0) continue;
     const html = fs.readFileSync(path.join(ROOT, 'pages', fileName), 'utf8');
     for (const product of categoryProducts) {
-      const link = `../prints/${product.id}.html`;
+      const link = `/prints/${product.id}.html`;
       if (!html.includes(link)) {
         missing.push(`${fileName} is missing link to ${product.id}`);
       }
@@ -185,6 +185,18 @@ test('every product has a static print page with raw-HTML SEO tags and JSON-LD',
     }
     if (!html.includes('"@type": "Product"') || !html.includes('"priceCurrency": "USD"') || !html.includes('"availability": "https://schema.org/InStock"')) {
       issues.push(`${product.id}: missing complete Product JSON-LD`);
+    }
+    if (
+      !html.includes('href="/css/style.css"') ||
+      !html.includes('href="/favicon.svg"') ||
+      !html.includes('src="/js/cart.js"') ||
+      !html.includes('src="/js/product.js"') ||
+      !html.includes('href="/pages/cart.html"')
+    ) {
+      issues.push(`${product.id}: missing root-relative asset or cart links`);
+    }
+    if (html.includes('href="../') || html.includes('src="../')) {
+      issues.push(`${product.id}: contains relative ../ asset or page link`);
     }
   }
   assert.deepEqual(issues, [], `Static print page issues:\n  - ${issues.join('\n  - ')}`);

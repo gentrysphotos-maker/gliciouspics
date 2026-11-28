@@ -1,16 +1,11 @@
 /* G.licious Pics — cart.js */
 
-function getPagesPath(filename) {
-  const path = window.location.pathname;
-  return path.includes('/pages/') ? filename : 'pages/' + filename;
-}
-
 function getProductPageUrl(productId) {
-  return getPagesPath('product.html') + '?id=' + encodeURIComponent(productId);
+  return '/prints/' + encodeURIComponent(productId) + '.html';
 }
 
 function getCartPageUrl() {
-  return getPagesPath('cart.html');
+  return '/pages/cart.html';
 }
 
 function escapeHtml(str) {

@@ -128,9 +128,14 @@ function extractProductSections(templateHtml) {
     throw new Error('Could not find lightbox block in pages/product.html');
   }
 
+  const fieldsAndAccordionsBlock = fieldsMatch[0].replace(
+    /href="\.\.\/index\.html#contact"/g,
+    'href="/#contact"'
+  );
+
   return {
     styleBlock: styleMatch[0],
-    fieldsAndAccordionsBlock: fieldsMatch[0],
+    fieldsAndAccordionsBlock,
     suggestionsBlock: suggestionsMatch[0].trimEnd(),
     lightboxBlock: lightboxMatch[0].trimEnd()
   };
@@ -200,7 +205,7 @@ function renderPrintPage(product, sections) {
 <html lang="en">
 <head>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(pageTitle)}</title>
@@ -209,8 +214,8 @@ function renderPrintPage(product, sections) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/style.css" />
-  <script src="../js/cart.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="/js/cart.js"></script>
   ${sections.styleBlock}
 
   <!-- Open Graph / Facebook -->
@@ -253,7 +258,7 @@ ${thumbsHtml}
 
       <!-- RIGHT: Product Info Column -->
       <div class="product-info">
-        <div class="breadcrumbs" id="breadcrumbs"><a href="../index.html">Home</a><span class="breadcrumbs-separator"> / </span><a href="../index.html#galleries">Shop</a><span class="breadcrumbs-separator"> / </span><a href="../pages/${escapeHtml(categorySlug)}.html">${escapeHtml(categoryLabel)}</a><span class="breadcrumbs-separator"> / </span><span class="breadcrumbs-current">${escapeHtml(product.title)}</span></div>
+        <div class="breadcrumbs" id="breadcrumbs"><a href="/">Home</a><span class="breadcrumbs-separator"> / </span><a href="/#galleries">Shop</a><span class="breadcrumbs-separator"> / </span><a href="/pages/${escapeHtml(categorySlug)}.html">${escapeHtml(categoryLabel)}</a><span class="breadcrumbs-separator"> / </span><span class="breadcrumbs-current">${escapeHtml(product.title)}</span></div>
         <span class="product-eyebrow">Fine Art Print</span>
         <h1 class="product-title" id="product-title">${escapeHtml(product.title)}</h1>
 
@@ -273,8 +278,8 @@ ${thumbsHtml}
 
   <footer class="site-footer"></footer>
 
-  <script src="../js/main.js"></script>
-  <script src="../js/product.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/product.js"></script>
 </body>
 </html>
 `;

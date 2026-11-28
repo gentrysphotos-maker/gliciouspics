@@ -34,13 +34,11 @@
   }
 
   function getPrintHref(id) {
-    const encoded = encodeURIComponent(id) + '.html';
-    return isStaticPrintPage() ? encoded : '../prints/' + encoded;
+    return '/prints/' + encodeURIComponent(id) + '.html';
   }
 
   function getGalleryHref(category) {
-    const file = (category || 'landscapes') + '.html';
-    return isStaticPrintPage() ? '../pages/' + file : file;
+    return '/pages/' + (category || 'landscapes') + '.html';
   }
 
   function getDescriptiveAlt(product) {
@@ -478,11 +476,11 @@
       breadcrumbsEl.innerHTML = '';
       
       const homeLink = document.createElement('a');
-      homeLink.href = '../index.html';
+      homeLink.href = '/';
       homeLink.textContent = 'Home';
       
       const shopLink = document.createElement('a');
-      shopLink.href = '../index.html#galleries';
+      shopLink.href = '/#galleries';
       shopLink.textContent = 'Shop';
       
       let categoryName = product.category || 'Standard';
@@ -742,7 +740,7 @@
   }
 
   function redirectToStaticPrintPage(product) {
-    const targetPath = '../prints/' + encodeURIComponent(product.id) + '.html';
+    const targetPath = '/prints/' + encodeURIComponent(product.id) + '.html';
     const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
     let canonicalTag = document.querySelector('link[rel="canonical"]');
     if (canonicalTag) {
@@ -780,7 +778,7 @@
       }
     }
 
-    fetch('../products.json')
+    fetch('/products.json')
       .then(res => res.arrayBuffer())
       .then(buffer => {
         const decoder = new TextDecoder('utf-8');
