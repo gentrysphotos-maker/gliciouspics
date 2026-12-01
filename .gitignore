@@ -25,5 +25,8 @@ node_modules
 # Scratch files
 scratch/
 
+# Local SEO working CSVs (never serve or commit)
+seo-work/
+
 # Order records (contain customer PII — never serve or commit)
 .order-records/

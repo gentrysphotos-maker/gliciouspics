@@ -155,6 +155,7 @@ test('every product is linked from its gallery HTML page', () => {
 });
 
 test('every product has a static print page with raw-HTML SEO tags and JSON-LD', () => {
+  const { getSeoTitle, getDescriptiveAlt } = require('../scripts/build-prints');
   const escapeHtml = (v) =>
     String(v ?? '')
       .replace(/&/g, '&amp;')
@@ -172,8 +173,13 @@ test('every product has a static print page with raw-HTML SEO tags and JSON-LD',
     }
     const html = fs.readFileSync(filePath, 'utf8');
     const escapedTitle = escapeHtml(product.title);
-    if (!html.includes(`<title>${escapedTitle} | Hawaii Wall Art | G.licious Pics</title>`)) {
-      issues.push(`${product.id}: missing unique <title>`);
+    const expectedSeoTitle = escapeHtml(getSeoTitle(product));
+    const expectedAlt = escapeHtml(getDescriptiveAlt(product));
+    if (!html.includes(`<title>${expectedSeoTitle}</title>`)) {
+      issues.push(`${product.id}: missing expected <title>`);
+    }
+    if ((expectedSeoTitle.match(/G\.licious Pics/g) || []).length > 1) {
+      issues.push(`${product.id}: duplicate brand name in <title>`);
     }
     if (!html.includes(`<link rel="canonical" href="https://gliciouspics.com/prints/${product.id}.html"`)) {
       issues.push(`${product.id}: missing canonical URL`);
@@ -187,7 +193,7 @@ test('every product has a static print page with raw-HTML SEO tags and JSON-LD',
     if (!html.includes(`<h1 class="product-title" id="product-title">${escapedTitle}</h1>`)) {
       issues.push(`${product.id}: missing <h1> with print name`);
     }
-    if (!html.includes(`alt="${escapedTitle} — `)) {
+    if (!html.includes(`alt="${expectedAlt}"`)) {
       issues.push(`${product.id}: missing descriptive alt text`);
     }
     if (!html.includes('"@type": "Product"') || !html.includes('"priceCurrency": "USD"') || !html.includes('"availability": "https://schema.org/InStock"')) {
