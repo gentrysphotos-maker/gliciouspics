@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const { SITE_URL } = require('./site-config');
 
-const SITE_URL = (process.env.SITE_URL || 'https://gliciouspics.com').replace(/\/+$/, '');
 const RESEND_TIMEOUT_MS = Number(process.env.RESEND_TIMEOUT_MS || 10000);
 
 /**

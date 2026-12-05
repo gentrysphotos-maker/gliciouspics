@@ -1,45 +1,46 @@
 const fs = require('fs');
 const path = require('path');
+const { CANONICAL_SITE_URL: SITE_URL } = require('../utils/site-config');
 
 const rootDir = path.join(__dirname, '..');
 const productsPath = path.join(rootDir, 'products.json');
 const products = JSON.parse(fs.readFileSync(productsPath, 'utf8'));
 
 const urls = [
-  'https://gliciouspics.com/',
-  'https://gliciouspics.com/pages/underwater.html',
-  'https://gliciouspics.com/pages/landscapes.html',
-  'https://gliciouspics.com/pages/flora-fauna.html',
-  'https://gliciouspics.com/pages/nightscapes.html',
-  'https://gliciouspics.com/pages/aerial.html',
-  'https://gliciouspics.com/pages/travel.html',
-  'https://gliciouspics.com/pages/panoramas.html',
-  'https://gliciouspics.com/pages/showcase.html',
-  'https://gliciouspics.com/pages/faq.html',
-  'https://gliciouspics.com/pages/cart.html',
-  'https://gliciouspics.com/pages/privacy.html',
-  'https://gliciouspics.com/pages/terms.html',
-  'https://gliciouspics.com/pages/returns.html'
+  `${SITE_URL}/`,
+  `${SITE_URL}/pages/underwater.html`,
+  `${SITE_URL}/pages/landscapes.html`,
+  `${SITE_URL}/pages/flora-fauna.html`,
+  `${SITE_URL}/pages/nightscapes.html`,
+  `${SITE_URL}/pages/aerial.html`,
+  `${SITE_URL}/pages/travel.html`,
+  `${SITE_URL}/pages/panoramas.html`,
+  `${SITE_URL}/pages/showcase.html`,
+  `${SITE_URL}/pages/faq.html`,
+  `${SITE_URL}/pages/cart.html`,
+  `${SITE_URL}/pages/privacy.html`,
+  `${SITE_URL}/pages/terms.html`,
+  `${SITE_URL}/pages/returns.html`
 ];
 
 // Add panoramas
 if (products.panoramas) {
   products.panoramas.forEach(p => {
-    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
+    urls.push(`${SITE_URL}/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 
 // Add aerials
 if (products.aerial) {
   products.aerial.forEach(p => {
-    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
+    urls.push(`${SITE_URL}/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 
 // Add standards
 if (products.standard) {
   products.standard.forEach(p => {
-    urls.push(`https://gliciouspics.com/prints/${encodeURIComponent(p.id)}.html`);
+    urls.push(`${SITE_URL}/prints/${encodeURIComponent(p.id)}.html`);
   });
 }
 

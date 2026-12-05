@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { CANONICAL_SITE_URL: SITE_URL } = require('../utils/site-config');
 
 const rootDir = path.join(__dirname, '..');
 const productsPath = path.join(rootDir, 'products.json');
@@ -206,7 +207,7 @@ const verticalPanoramas = [
   'hawaii-water-lily-flower-nature-panorama'
 ];
 
-function buildHeader(title, description, isPano) {
+function buildHeader(catKey, title, description, isPano) {
   const customPanoStyles = isPano ? `  <style>
     .pano-grid {
       display: flex;
@@ -257,6 +258,7 @@ function buildHeader(title, description, isPano) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
   <meta name="description" content="${description}" />
+  <link rel="canonical" href="${SITE_URL}/pages/${catKey}.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet" />
@@ -266,12 +268,13 @@ ${customPanoStyles}
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://gliciouspics.com/pages/${title.split(' ')[0].toLowerCase().replace('&', 'and')}.html" />
+  <meta property="og:url" content="${SITE_URL}/pages/${catKey}.html" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="${SITE_URL}/pages/${catKey}.html" />
   <meta property="twitter:title" content="${title}" />
   <meta property="twitter:description" content="${description}" />
 </head>
@@ -421,7 +424,7 @@ Object.keys(categories).forEach(catKey => {
   </main>
 `;
 
-  const finalHtml = buildHeader(cat.title, cat.description, cat.layout === 'panoramas') + bodyHtml + buildFooter();
+  const finalHtml = buildHeader(catKey, cat.title, cat.description, cat.layout === 'panoramas') + bodyHtml + buildFooter();
   fs.writeFileSync(path.join(pagesDir, `${catKey}.html`), finalHtml, 'utf8');
 });
 

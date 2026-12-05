@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
+const { CANONICAL_SITE_URL } = require('../utils/site-config');
 const products = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8'));
 
 // Maps standard `category` field -> gallery HTML filename in pages/.
@@ -181,8 +182,17 @@ test('every product has a static print page with raw-HTML SEO tags and JSON-LD',
     if ((expectedSeoTitle.match(/G\.licious Pics/g) || []).length > 1) {
       issues.push(`${product.id}: duplicate brand name in <title>`);
     }
-    if (!html.includes(`<link rel="canonical" href="https://gliciouspics.com/prints/${product.id}.html"`)) {
+    if (!html.includes(`<link rel="canonical" href="${CANONICAL_SITE_URL}/prints/${product.id}.html"`)) {
       issues.push(`${product.id}: missing canonical URL`);
+    }
+    if (!html.includes(`<meta property="og:url" content="${CANONICAL_SITE_URL}/prints/${product.id}.html"`)) {
+      issues.push(`${product.id}: missing www og:url`);
+    }
+    if (!html.includes(`<meta name="twitter:url" content="${CANONICAL_SITE_URL}/prints/${product.id}.html"`)) {
+      issues.push(`${product.id}: missing www twitter:url`);
+    }
+    if (!html.includes(`"url": "${CANONICAL_SITE_URL}/prints/${product.id}.html"`)) {
+      issues.push(`${product.id}: missing www JSON-LD offer url`);
     }
     if (!html.includes('name="description"')) {
       issues.push(`${product.id}: missing meta description`);
@@ -219,7 +229,7 @@ test('sitemap.xml contains an entry for every product', () => {
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const missing = [];
   for (const product of allProducts()) {
-    const url = `/prints/${product.id}.html`;
+    const url = `${CANONICAL_SITE_URL}/prints/${product.id}.html`;
     if (!sitemap.includes(url)) {
       missing.push(product.id);
     }
@@ -315,4 +325,30 @@ test('build-prints falls back to default title, description, and alt when SEO fi
   assert.ok(html.includes(`<meta name="description" content="${sample.description}" />`));
   assert.ok(html.includes('alt="Hidden Honu — Underwater fine art photography print by G.licious Pics"'));
   assert.ok(html.includes(`"description": "${sample.description}"`));
+});
+
+test('homepage, gallery pages, and robots.txt use canonical www.gliciouspics.com URLs', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes(`<link rel="canonical" href="${CANONICAL_SITE_URL}/" />`));
+  assert.ok(indexHtml.includes(`<meta property="og:url" content="${CANONICAL_SITE_URL}/" />`));
+  assert.ok(indexHtml.includes(`<meta property="twitter:url" content="${CANONICAL_SITE_URL}/" />`));
+
+  for (const [category, fileName] of Object.entries(GALLERY_PAGE_BY_CATEGORY)) {
+    const galleryHtml = fs.readFileSync(path.join(ROOT, 'pages', fileName), 'utf8');
+    assert.ok(
+      galleryHtml.includes(`<link rel="canonical" href="${CANONICAL_SITE_URL}/pages/${category}.html" />`),
+      `${fileName}: missing www canonical URL`
+    );
+    assert.ok(
+      galleryHtml.includes(`<meta property="og:url" content="${CANONICAL_SITE_URL}/pages/${category}.html" />`),
+      `${fileName}: missing www og:url`
+    );
+    assert.ok(
+      galleryHtml.includes(`<meta property="twitter:url" content="${CANONICAL_SITE_URL}/pages/${category}.html" />`),
+      `${fileName}: missing www twitter:url`
+    );
+  }
+
+  const robotsTxt = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
+  assert.ok(robotsTxt.includes(`Sitemap: ${CANONICAL_SITE_URL}/sitemap.xml`));
 });

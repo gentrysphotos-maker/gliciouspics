@@ -5,6 +5,7 @@ const fs = require('fs');
 const { buildLineItems } = require('./utils/checkout-validation');
 const { buildOrderRecord, persistOrderRecord } = require('./utils/order-record');
 const { fulfillOrder } = require('./utils/fulfillment');
+const { SITE_URL } = require('./utils/site-config');
 
 // Initialize Stripe (will fail gracefully if placeholder keys are still set)
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '';
@@ -13,7 +14,6 @@ const stripe = stripeSecretKey.startsWith('sk_') ? require('stripe')(stripeSecre
 const app = express();
 const PORT = process.env.PORT || 8080;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const SITE_URL = (process.env.SITE_URL || 'https://gliciouspics.com').replace(/\/+$/, '');
 
 // ─────────────────────────────────────────────────────────────────────────
 // Products database — loaded before any route can be served.

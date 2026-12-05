@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gliciouspics.com/sitemap.xml
+Sitemap: https://www.gliciouspics.com/sitemap.xml

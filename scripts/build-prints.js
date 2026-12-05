@@ -11,9 +11,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { CANONICAL_SITE_URL: SITE_URL } = require('../utils/site-config');
 
 const ROOT = path.join(__dirname, '..');
-const SITE_URL = 'https://gliciouspics.com';
 const PRODUCTS_PATH = path.join(ROOT, 'products.json');
 const PRODUCT_TEMPLATE_PATH = path.join(ROOT, 'pages', 'product.html');
 const PRINTS_DIR = path.join(ROOT, 'prints');

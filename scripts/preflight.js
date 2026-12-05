@@ -27,8 +27,7 @@
  */
 
 require('dotenv').config();
-
-const SITE_URL = (process.env.SITE_URL || 'https://gliciouspics.com').replace(/\/+$/, '');
+const { SITE_URL } = require('../utils/site-config');
 const WEBHOOK_PATH = '/api/webhooks/stripe';
 const REQUIRED_EVENT = 'checkout.session.completed';
 

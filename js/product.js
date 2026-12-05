@@ -387,10 +387,12 @@
     }
   }
 
+  const CANONICAL_SITE_URL = 'https://www.gliciouspics.com';
+
   // ── RENDER PRODUCT ───────────────────────────────────────────────────────
   function renderProduct(product, allProducts) {
     const staticPage = isStaticPrintPage();
-    const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
+    const canonicalUrl = CANONICAL_SITE_URL + '/prints/' + encodeURIComponent(product.id) + '.html';
     const description =
       (typeof product.seoDescription === 'string' && product.seoDescription.trim()) ||
       product.description ||
@@ -749,7 +751,7 @@
 
   function redirectToStaticPrintPage(product) {
     const targetPath = '/prints/' + encodeURIComponent(product.id) + '.html';
-    const canonicalUrl = 'https://gliciouspics.com/prints/' + encodeURIComponent(product.id) + '.html';
+    const canonicalUrl = CANONICAL_SITE_URL + '/prints/' + encodeURIComponent(product.id) + '.html';
     let canonicalTag = document.querySelector('link[rel="canonical"]');
     if (canonicalTag) {
       canonicalTag.setAttribute('href', canonicalUrl);
