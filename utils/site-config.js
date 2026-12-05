@@ -9,9 +9,13 @@
  */
 
 const CANONICAL_SITE_URL = 'https://www.gliciouspics.com';
+const CANONICAL_HOST = new URL(CANONICAL_SITE_URL).hostname;
+const NON_WWW_HOST = CANONICAL_HOST.replace(/^www\./i, '');
 const SITE_URL = (process.env.SITE_URL || CANONICAL_SITE_URL).replace(/\/+$/, '');
 
 module.exports = {
   CANONICAL_SITE_URL,
+  CANONICAL_HOST,
+  NON_WWW_HOST,
   SITE_URL
 };

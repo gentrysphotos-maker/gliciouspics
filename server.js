@@ -5,7 +5,7 @@ const fs = require('fs');
 const { buildLineItems } = require('./utils/checkout-validation');
 const { buildOrderRecord, persistOrderRecord } = require('./utils/order-record');
 const { fulfillOrder } = require('./utils/fulfillment');
-const { SITE_URL } = require('./utils/site-config');
+const { CANONICAL_SITE_URL, NON_WWW_HOST, SITE_URL } = require('./utils/site-config');
 
 // Initialize Stripe (will fail gracefully if placeholder keys are still set)
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '';
@@ -14,6 +14,31 @@ const stripe = stripeSecretKey.startsWith('sk_') ? require('stripe')(stripeSecre
 const app = express();
 const PORT = process.env.PORT || 8080;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+// Trust Railway's reverse proxy (1 hop) so req.hostname reflects X-Forwarded-Host.
+app.set('trust proxy', 1);
+
+/**
+ * Redirect bare non-www requests (gliciouspics.com) permanently to https://www.gliciouspics.com
+ * while preserving the path and query string. Never redirects any other host
+ * (www, Railway URLs, localhost, health checks) and never redirects Stripe webhooks.
+ */
+function redirectNonWww(req, res, next) {
+  const cleanPath = (req.path || '').replace(/\/+$/, '') || '/';
+  if (cleanPath === '/api/webhooks/stripe') {
+    return next();
+  }
+
+  const host = String(req.hostname || '').trim().toLowerCase();
+  if (host === NON_WWW_HOST) {
+    const pathAndQuery = req.originalUrl.startsWith('/') ? req.originalUrl : `/${req.originalUrl}`;
+    return res.redirect(301, `${CANONICAL_SITE_URL}${pathAndQuery}`);
+  }
+
+  return next();
+}
+
+app.use(redirectNonWww);
 
 // ─────────────────────────────────────────────────────────────────────────
 // Products database — loaded before any route can be served.
@@ -398,6 +423,10 @@ app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, '404.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = { app, redirectNonWww };
