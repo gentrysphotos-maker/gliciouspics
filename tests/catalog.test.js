@@ -352,3 +352,54 @@ test('homepage, gallery pages, and robots.txt use canonical www.gliciouspics.com
   const robotsTxt = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
   assert.ok(robotsTxt.includes(`Sitemap: ${CANONICAL_SITE_URL}/sitemap.xml`));
 });
+
+test('cart.html has noindex, follow and is excluded from sitemap.xml', () => {
+  const cartHtml = fs.readFileSync(path.join(ROOT, 'pages', 'cart.html'), 'utf8');
+  assert.ok(cartHtml.includes('<meta name="robots" content="noindex, follow" />'));
+
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  assert.ok(!sitemap.includes('/pages/cart.html'), 'sitemap.xml should not list cart.html');
+});
+
+test('homepage has updated SEO title, description, canonical, and hidden coming-soon banner', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const expectedTitle = 'Hawaii Fine Art Photography Prints &amp; Wall Art | G.licious Pics';
+  const expectedDesc =
+    'Hawaiʻi fine art photography prints: underwater, landscapes, aerials and nightscapes on lustre paper or metal. Shop wall art by Gentry, G.licious Pics.';
+
+  assert.ok(indexHtml.includes(`<title>${expectedTitle}</title>`));
+  assert.ok(indexHtml.includes(`<meta property="og:title" content="${expectedTitle}" />`));
+  assert.ok(indexHtml.includes(`<meta property="twitter:title" content="${expectedTitle}" />`));
+  assert.ok(indexHtml.includes(`content="${expectedDesc}"`));
+  assert.ok(indexHtml.includes(`<meta property="og:description" content="${expectedDesc}" />`));
+  assert.ok(indexHtml.includes(`<meta property="twitter:description" content="${expectedDesc}" />`));
+  assert.ok(indexHtml.includes(`<link rel="canonical" href="${CANONICAL_SITE_URL}/" />`));
+  assert.ok(indexHtml.includes('<!-- CUSTOMER PHOTOS PREVIEW'));
+  assert.ok(indexHtml.includes('class="home-showcase-section"'));
+});
+
+test('all generated HTML pages point Home and logo links to "/" instead of index.html', () => {
+  const htmlFiles = [
+    path.join(ROOT, 'index.html'),
+    path.join(ROOT, '404.html'),
+    ...fs.readdirSync(path.join(ROOT, 'pages'))
+      .filter((f) => f.endsWith('.html') && f !== 'production-readiness-review.html')
+      .map((f) => path.join(ROOT, 'pages', f)),
+    ...fs.readdirSync(path.join(ROOT, 'prints'))
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => path.join(ROOT, 'prints', f))
+  ];
+
+  const bad = [];
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (
+      html.includes('href="index.html"') ||
+      html.includes('href="../index.html"') ||
+      html.includes('href="/index.html"')
+    ) {
+      bad.push(path.relative(ROOT, file));
+    }
+  }
+  assert.deepEqual(bad, [], `Found index.html link in:\n  - ${bad.join('\n  - ')}`);
+});

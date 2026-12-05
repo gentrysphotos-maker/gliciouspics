@@ -5,7 +5,7 @@ const fs = require('fs');
 const { buildLineItems } = require('./utils/checkout-validation');
 const { buildOrderRecord, persistOrderRecord } = require('./utils/order-record');
 const { fulfillOrder } = require('./utils/fulfillment');
-const { CANONICAL_SITE_URL, NON_WWW_HOST, SITE_URL } = require('./utils/site-config');
+const { CANONICAL_HOST, CANONICAL_SITE_URL, NON_WWW_HOST, SITE_URL } = require('./utils/site-config');
 
 // Initialize Stripe (will fail gracefully if placeholder keys are still set)
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '';
@@ -17,6 +17,20 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 // Trust Railway's reverse proxy (1 hop) so req.hostname reflects X-Forwarded-Host.
 app.set('trust proxy', 1);
+
+const PRODUCTION_HOSTS = new Set([NON_WWW_HOST, CANONICAL_HOST]);
+
+/**
+ * Prevent search engines from indexing non-production hosts (Railway preview
+ * subdomains, localhost, staging) without affecting the two live domains.
+ */
+function applyStagingNoIndex(req, res, next) {
+  const host = String(req.hostname || '').trim().toLowerCase();
+  if (!PRODUCTION_HOSTS.has(host)) {
+    res.setHeader('X-Robots-Tag', 'noindex');
+  }
+  return next();
+}
 
 /**
  * Redirect bare non-www requests (gliciouspics.com) permanently to https://www.gliciouspics.com
@@ -38,6 +52,7 @@ function redirectNonWww(req, res, next) {
   return next();
 }
 
+app.use(applyStagingNoIndex);
 app.use(redirectNonWww);
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -429,4 +444,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, redirectNonWww };
+module.exports = { app, applyStagingNoIndex, redirectNonWww };

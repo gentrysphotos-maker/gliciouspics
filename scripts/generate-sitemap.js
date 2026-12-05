@@ -17,7 +17,6 @@ const urls = [
   `${SITE_URL}/pages/panoramas.html`,
   `${SITE_URL}/pages/showcase.html`,
   `${SITE_URL}/pages/faq.html`,
-  `${SITE_URL}/pages/cart.html`,
   `${SITE_URL}/pages/privacy.html`,
   `${SITE_URL}/pages/terms.html`,
   `${SITE_URL}/pages/returns.html`

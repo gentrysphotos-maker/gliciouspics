@@ -17,9 +17,9 @@ function compileLayout(filePath, dirName) {
   let content = fs.readFileSync(filePath, 'utf8');
   content = content.replace(/\r\n/g, '\n');
 
-  // Relative or root-relative prefix logic
+  // Relative or root-relative prefix logic (logo & Home links always point to '/')
   const pagesPrefix = useRootRelative ? '/pages/' : isRoot ? 'pages/' : '';
-  const indexLink = useRootRelative ? '/' : isRoot ? 'index.html' : '../index.html';
+  const indexLink = '/';
   const aboutLink = useRootRelative ? '/#about' : isRoot ? '#about' : '../index.html#about';
   const contactLink = useRootRelative ? '/#contact' : isRoot ? '#contact' : '../index.html#contact';
   const shopFooterLink = useRootRelative ? '/#galleries' : isRoot ? '#galleries' : '../index.html#galleries';

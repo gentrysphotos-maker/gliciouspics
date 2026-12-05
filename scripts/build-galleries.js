@@ -280,12 +280,12 @@ ${customPanoStyles}
 </head>
 <body>
   <header class="site-header" id="site-header">
-    <a href="../index.html" class="logo">G.licious</a>
+    <a href="/" class="logo">G.licious</a>
     <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
       <span></span><span></span><span></span>
     </button>
     <nav class="site-nav" id="site-nav">
-      <a href="../index.html" class="nav-link">Home</a>
+      <a href="/" class="nav-link">Home</a>
       <div class="nav-dropdown">
         <span class="nav-link dropdown-trigger active">Shop <span class="dropdown-chevron" aria-hidden="true">▾</span></span>
         <div class="dropdown-menu">
@@ -317,9 +317,9 @@ ${customPanoStyles}
 function buildFooter() {
   return `  <footer class="site-footer">
     <div class="footer-inner">
-      <a href="../index.html" class="footer-logo">G.licious</a>
+      <a href="/" class="footer-logo">G.licious</a>
       <nav class="footer-nav">
-        <a href="../index.html">Home</a>
+        <a href="/">Home</a>
         <a href="../index.html#galleries">Shop</a>
         <a href="../index.html#about">About</a>
         <a href="../index.html#contact">Contact</a>
